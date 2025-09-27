@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { OrganizationManager } from "~/app/_components/organization";
+import { ExpenseCategoryManager } from "~/app/_components/expense-category";
 import { auth } from "~/server/auth";
 import { HydrateClient } from "~/trpc/server";
 
@@ -52,7 +53,10 @@ export default async function Home() {
             </div>
           </div>
 
-          {session?.user && <OrganizationManager />}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2">
+            {session?.user && <OrganizationManager />}
+            {session?.user && <ExpenseCategoryManager />}
+          </div>
         </div>
       </main>
     </HydrateClient>

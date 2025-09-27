@@ -61,6 +61,7 @@ model Organization {
     
     memberships UserOrganization[]
     invitations Invitation[]
+    categories  ExpenseCategory[]
     
     @@map("organizations")
 }
@@ -107,4 +108,18 @@ model Invitation {
     invitedBy      User             @relation(fields: [invitedById], references: [id], onDelete: Cascade)
     
     @@map("invitations")
+}
+
+model ExpenseCategory {
+    id             String   @id @default(cuid())
+    name           String
+    description    String?
+    organizationId String
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+
+    organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    
+    @@unique([organizationId, name])
+    @@map("expense_categories")
 }
