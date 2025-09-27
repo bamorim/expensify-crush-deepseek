@@ -50,6 +50,7 @@ model User {
     sessions      Session[]
 
     memberships   UserOrganization[]
+    invitations   Invitation[]
 }
 
 model Organization {
@@ -59,6 +60,7 @@ model Organization {
     updatedAt   DateTime @updatedAt
     
     memberships UserOrganization[]
+    invitations Invitation[]
     
     @@map("organizations")
 }
@@ -88,4 +90,21 @@ model VerificationToken {
     expires    DateTime
 
     @@unique([identifier, token])
+}
+
+model Invitation {
+    id             String           @id @default(cuid())
+    email          String
+    organizationId String
+    role           OrganizationRole @default(MEMBER)
+    token          String           @unique
+    expires        DateTime
+    createdAt      DateTime         @default(now())
+    updatedAt      DateTime         @updatedAt
+    invitedById    String
+
+    organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    invitedBy      User             @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+    
+    @@map("invitations")
 }

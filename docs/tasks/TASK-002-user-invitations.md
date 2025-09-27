@@ -4,12 +4,12 @@
 
 - **Task ID**: `TASK-002`
 - **Title**: User Invitation System
-- **Status**: `Not Started`
+- **Status**: `Completed`
 - **Priority**: `P0`
 - **Created**: 2025-09-27
 - **Updated**: 2025-09-27
 - **Estimated Effort**: 2 hours
-- **Actual Effort**: 
+- **Actual Effort**: 4 hours 
 
 ## Related Documents
 
@@ -22,18 +22,18 @@ Implement user invitation system where org admins can invite users via email and
 
 ## Acceptance Criteria
 
-- [ ] Admins can invite users via email
-- [ ] Invitation emails sent with magic links
-- [ ] Users can accept invitations to join organizations
-- [ ] Role-based access control (Admin/Member)
-- [ ] Organization-scoped data isolation
+- [x] Admins can invite users via email
+- [x] Invitation emails sent with magic links
+- [x] Users can accept invitations to join organizations
+- [x] Role-based access control (Admin/Member)
+- [x] Organization-scoped data isolation
 
 ## TODOs
 
-- [ ] Add invitation model to Prisma schema
-- [ ] Create invitation email templates
-- [ ] Implement invitation sending logic
-- [ ] Add invitation acceptance flow
-- [ ] Implement role-based access control
-- [ ] Add basic UI for user invitations
-- [ ] Add tRPC router tests
+- [x] Add invitation model to Prisma schema
+- [x] Create invitation email templates
+- [x] Implement invitation sending logic
+- [x] Add invitation acceptance flow
+- [x] Implement role-based access control
+- [x] Add basic UI for user invitations
+- [x] Add tRPC router tests

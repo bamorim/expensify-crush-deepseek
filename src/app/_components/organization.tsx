@@ -2,11 +2,16 @@
 
 import { useState } from "react";
 import { api } from "~/trpc/react";
+import { useSession } from "next-auth/react";
 
 export function OrganizationManager() {
   const [orgName, setOrgName] = useState("");
   const [editingOrg, setEditingOrg] = useState<{ id: string; name: string } | null>(null);
+  const [invitingOrg, setInvitingOrg] = useState<{ id: string; name: string } | null>(null);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"MEMBER" | "ADMIN">("MEMBER");
   const utils = api.useUtils();
+  const { data: session } = useSession();
 
   // Query to get user's organizations
   const { data: organizations, isLoading } = api.organization.list.useQuery();
@@ -32,6 +37,14 @@ export function OrganizationManager() {
     },
   });
 
+  const createInvitation = api.invitation.create.useMutation({
+    onSuccess: () => {
+      setInviteEmail("");
+      setInvitingOrg(null);
+      void utils.organization.invalidate();
+    },
+  });
+
   const handleCreateOrg = (e: React.FormEvent) => {
     e.preventDefault();
     if (orgName.trim()) {
@@ -49,6 +62,17 @@ export function OrganizationManager() {
   const handleDeleteOrg = (id: string) => {
     if (confirm("Are you sure you want to delete this organization?")) {
       deleteOrg.mutate({ id });
+    }
+  };
+
+  const handleCreateInvitation = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (invitingOrg && inviteEmail.trim()) {
+      createInvitation.mutate({
+        email: inviteEmail.trim(),
+        organizationId: invitingOrg.id,
+        role: inviteRole,
+      });
     }
   };
 
@@ -92,7 +116,7 @@ export function OrganizationManager() {
         ) : (
           <ul className="space-y-2">
             {organizations?.map((org) => {
-              const userMembership = org.memberships.find(m => m.userId === org.memberships[0]?.userId);
+              const userMembership = org.memberships.find(m => m.userId === session?.user?.id);
               const isAdmin = userMembership?.role === "ADMIN";
               
               return (
@@ -131,6 +155,13 @@ export function OrganizationManager() {
                         {isAdmin && (
                           <>
                             <button
+                              onClick={() => setInvitingOrg({ id: org.id, name: org.name })}
+                              className="text-green-400 hover:text-green-300"
+                              title="Invite members"
+                            >
+                              👥
+                            </button>
+                            <button
                               onClick={() => setEditingOrg({ id: org.id, name: org.name })}
                               className="text-blue-400 hover:text-blue-300"
                               title="Edit organization"
@@ -156,6 +187,68 @@ export function OrganizationManager() {
           </ul>
         )}
       </div>
+
+      {/* Invitation Form */}
+      {invitingOrg && (
+        <div className="mt-6 p-4 bg-white/5 rounded">
+          <h4 className="text-lg font-semibold mb-3">
+            Invite members to {invitingOrg.name}
+          </h4>
+          <form onSubmit={handleCreateInvitation} className="space-y-3">
+            <div>
+              <input
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                placeholder="Email address"
+                className="w-full px-3 py-2 bg-white/10 rounded text-white"
+                disabled={createInvitation.isPending}
+                required
+              />
+            </div>
+            <div>
+              <select
+                value={inviteRole}
+                onChange={(e) => setInviteRole(e.target.value as "MEMBER" | "ADMIN")}
+                className="w-full px-3 py-2 bg-white/10 rounded text-white"
+                disabled={createInvitation.isPending}
+              >
+                <option value="MEMBER">Member</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                className="px-4 py-2 bg-green-600 rounded hover:bg-green-700 disabled:opacity-50"
+                disabled={createInvitation.isPending || !inviteEmail.trim()}
+              >
+                {createInvitation.isPending ? "Sending..." : "Send Invitation"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setInvitingOrg(null);
+                  setInviteEmail("");
+                }}
+                className="px-4 py-2 bg-gray-600 rounded hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+            </div>
+            {createInvitation.error && (
+              <p className="text-red-400 text-sm">
+                {createInvitation.error.message}
+              </p>
+            )}
+            {createInvitation.isSuccess && (
+              <p className="text-green-400 text-sm">
+                Invitation sent successfully!
+              </p>
+            )}
+          </form>
+        </div>
+      )}
 
       {/* Error messages */}
       {updateOrg.error && (
