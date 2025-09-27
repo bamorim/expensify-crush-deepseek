@@ -62,7 +62,7 @@ describe("organization router", () => {
       });
 
       // Create organizations
-      const org1 = await db.organization.create({
+      await db.organization.create({
         data: {
           name: "Test Org 1",
           memberships: {
@@ -74,7 +74,7 @@ describe("organization router", () => {
         },
       });
 
-      const org2 = await db.organization.create({
+      await db.organization.create({
         data: {
           name: "Test Org 2",
           memberships: {
